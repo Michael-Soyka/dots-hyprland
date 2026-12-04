@@ -34,6 +34,17 @@ handle_kde_material_you_colors() {
     "$XDG_CONFIG_HOME"/matugen/templates/kde/kde-material-you-colors-wrapper.sh --scheme-variant "$kde_scheme_variant"
 }
 
+handle_wine_colors() {
+    if [ -f "$SHELL_CONFIG_FILE" ]; then
+        enable_wine=$(jq -r '.appearance.wallpaperTheming.enableWine' "$SHELL_CONFIG_FILE")
+        if [ "$enable_wine" == "false" ]; then
+            return
+        fi
+    fi
+
+    "$SCRIPT_DIR/wine/wine-set-colors.sh"
+}
+
 pre_process() {
     local mode_flag="$1"
     # Set GNOME color-scheme if mode_flag is dark or light
@@ -57,6 +68,7 @@ post_process() {
 
     handle_kde_material_you_colors &
     "$SCRIPT_DIR/code/material-code-set-color.sh" &
+    handle_wine_colors &
 }
 
 check_and_prompt_upscale() {

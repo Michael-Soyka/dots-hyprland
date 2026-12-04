@@ -40,6 +40,17 @@ ContentPage {
                 text: Translation.tr("Shell & utilities theming must also be enabled")
             }
         }
+        ConfigSwitch {
+            buttonIcon: "wine_bar"
+            text: Translation.tr("Wine apps")
+            checked: Config.options.appearance.wallpaperTheming.enableWine
+            onCheckedChanged: {
+                Config.options.appearance.wallpaperTheming.enableWine = checked;
+            }
+            StyledToolTip {
+                text: Translation.tr("Applies to the default prefix. Disables Wine visual styles. Shell & utilities theming must also be enabled")
+            }
+        }
         ConfigRow {
             uniform: true
             ConfigSwitch {

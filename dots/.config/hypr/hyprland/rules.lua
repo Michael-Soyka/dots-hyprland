@@ -3,6 +3,9 @@
 -- Disable blur for xwayland context menus
 hl.window_rule({match = {class = "^()$", title = "^()$" },                   no_blur = true })
 
+-- Square Wine popups: menus, dropdown lists, tooltips
+hl.window_rule({match = {class = ".*\\.exe", title = "^()$" },              rounding = 0 })
+
 -- Disable blur for every window
 hl.window_rule({match = {class = ".*" }, no_blur = true })
 
