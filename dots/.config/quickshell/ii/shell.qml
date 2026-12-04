@@ -30,6 +30,7 @@ ShellRoot {
         Cliphist.refresh()
         Wallpapers.load()
         Updates.load()
+        Quickshell.execDetached([`${Directories.scriptPath}/hyprland/autostart.py`])
     }
 
 

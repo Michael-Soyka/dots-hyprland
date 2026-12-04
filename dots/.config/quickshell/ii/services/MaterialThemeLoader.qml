@@ -55,6 +55,7 @@ Singleton {
         running: false
         onTriggered: {
             root.applyColors(themeFileView.text())
+            HyprlandConfig.applyBorderColors()
         }
     }
 

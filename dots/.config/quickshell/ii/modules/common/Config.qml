@@ -334,6 +334,28 @@ Singleton {
                 property list<string> ignoredAppRegexes: []
             }
 
+            property JsonObject hyprland: JsonObject {
+                property JsonObject animations: JsonObject {
+                    property string preset: "normal" // "fast", "normal", "niri"
+                }
+                property JsonObject autostartApps: JsonObject {
+                    property bool enable: false
+                    property list<var> apps: [] // { cmd, workspace, delay }
+                }
+                property JsonObject borderColor: JsonObject {
+                    property bool enable: false // When false, colors from hyprland/colors.lua apply
+                    property string activeRole: "layer0Border" // Appearance.colors role, without "col" prefix
+                    property string inactiveRole: "layer0Border"
+                    property real activeOpacity: 0.47
+                    property real inactiveOpacity: 0.2
+                }
+                property JsonObject idle: JsonObject { // Seconds, 0 = never
+                    property int lock: 300
+                    property int screenOff: 600
+                    property int suspend: 900
+                }
+            }
+
             property JsonObject interactions: JsonObject {
                 property JsonObject scrolling: JsonObject {
                     property bool fasterTouchpadScroll: false // Enable faster scrolling with touchpad
