@@ -35,7 +35,8 @@ SpinBox {
             font.pixelSize: Appearance.font.pixelSize.small
             validator: root.validator
             onTextChanged: {
-                root.value = parseFloat(text);
+                // Only typed text; assigning on every change would break a `value` binding
+                if (activeFocus) root.value = parseFloat(text);
             }
         }
     }
