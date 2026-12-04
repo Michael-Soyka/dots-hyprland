@@ -245,6 +245,7 @@ Item {
 
                     anchors.fill: parent
                     hoverEnabled: true
+                    preventStealing: true // Otherwise the settings page scrolls instead
                     cursorShape: monitorRect.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
 
                     onPressed: mouse => {
