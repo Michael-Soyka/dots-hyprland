@@ -153,7 +153,7 @@ ColumnLayout {
                     value: entryItem.model.workspace
                     from: 1
                     to: 20
-                    onValueChanged: root.setField(entryItem.index, "workspace", value)
+                    onValueModified: root.setField(entryItem.index, "workspace", value)
                 }
                 ConfigSpinBox {
                     icon: "timer"
@@ -161,7 +161,7 @@ ColumnLayout {
                     value: entryItem.model.delay
                     from: 0
                     to: 60
-                    onValueChanged: root.setField(entryItem.index, "delay", value)
+                    onValueModified: root.setField(entryItem.index, "delay", value)
                 }
             }
         }

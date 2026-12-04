@@ -1,3 +1,4 @@
+import QtQuick
 import qs.services
 
 ConfigSwitch {
@@ -6,9 +7,15 @@ ConfigSwitch {
     required property string optionKey
     property bool fallback: false
 
-    checked: Boolean(HyprlandOptions.get(root.optionKey, root.fallback))
+    function source(): bool {
+        return Boolean(HyprlandOptions.get(root.optionKey, root.fallback));
+    }
+
+    checked: root.source()
     onCheckedChanged: {
-        if (checked === Boolean(HyprlandOptions.get(root.optionKey, root.fallback))) return;
+        if (checked === root.source()) return;
         HyprlandOptions.apply(root.optionKey, checked);
+        // Clicking assigns `checked`, which drops the binding
+        checked = Qt.binding(root.source);
     }
 }

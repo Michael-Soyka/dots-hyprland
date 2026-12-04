@@ -83,13 +83,19 @@ ContentPage {
             title: `${page.monitor?.name ?? ""} · ${page.monitor?.description ?? ""}`
 
             ConfigSwitch {
+                id: monitorEnabledSwitch
+                function source(): bool {
+                    return !(page.monitor?.disabled ?? false);
+                }
                 buttonIcon: "tv_off"
                 text: Translation.tr("Enabled")
-                enabled: monitorConfig.monitors.length > 1
-                checked: !(page.monitor?.disabled ?? false)
+                // Never allow turning off the last active monitor
+                enabled: !!page.monitor && (page.monitor.disabled || monitorConfig.monitors.filter(m => !m.disabled).length > 1)
+                checked: source()
                 onCheckedChanged: {
-                    if (!page.monitor || checked === !page.monitor.disabled) return;
+                    if (!page.monitor || checked === source()) return;
                     monitorConfig.update(page.monitorIndex, { disabled: !checked });
+                    checked = Qt.binding(monitorEnabledSwitch.source);
                 }
             }
         }
@@ -139,7 +145,7 @@ ContentPage {
             from: 50
             to: 300
             stepSize: 25
-            onValueChanged: {
+            onValueModified: {
                 if (!page.monitor || value === Math.round(page.monitor.scale * 100)) return;
                 monitorConfig.update(page.monitorIndex, { scale: value / 100 });
             }
@@ -153,7 +159,7 @@ ContentPage {
                 value: page.monitor?.x ?? 0
                 from: 0
                 to: 16384
-                onValueChanged: {
+                onValueModified: {
                     if (!page.monitor || value === page.monitor.x) return;
                     monitorConfig.update(page.monitorIndex, { x: value });
                 }
@@ -164,7 +170,7 @@ ContentPage {
                 value: page.monitor?.y ?? 0
                 from: 0
                 to: 16384
-                onValueChanged: {
+                onValueModified: {
                     if (!page.monitor || value === page.monitor.y) return;
                     monitorConfig.update(page.monitorIndex, { y: value });
                 }
@@ -226,7 +232,7 @@ ContentPage {
                     from: 10
                     to: 300
                     stepSize: 5
-                    onValueChanged: {
+                    onValueModified: {
                         if (!page.monitor || value === Math.round(page.monitor.sdrBrightness * 100)) return;
                         monitorConfig.update(page.monitorIndex, { sdrBrightness: value / 100 });
                     }
@@ -238,7 +244,7 @@ ContentPage {
                     from: 10
                     to: 200
                     stepSize: 5
-                    onValueChanged: {
+                    onValueModified: {
                         if (!page.monitor || value === Math.round(page.monitor.sdrSaturation * 100)) return;
                         monitorConfig.update(page.monitorIndex, { sdrSaturation: value / 100 });
                     }
@@ -253,7 +259,7 @@ ContentPage {
                     value: page.monitor?.sdrMinLuminance ?? 0
                     from: 0
                     to: 100
-                    onValueChanged: {
+                    onValueModified: {
                         if (!page.monitor || value === Math.round(page.monitor.sdrMinLuminance)) return;
                         monitorConfig.update(page.monitorIndex, { sdrMinLuminance: value });
                     }
@@ -265,7 +271,7 @@ ContentPage {
                     from: 50
                     to: 2000
                     stepSize: 10
-                    onValueChanged: {
+                    onValueModified: {
                         if (!page.monitor || value === Math.round(page.monitor.sdrMaxLuminance)) return;
                         monitorConfig.update(page.monitorIndex, { sdrMaxLuminance: value });
                     }
@@ -280,7 +286,7 @@ ContentPage {
                     value: page.monitor?.minLuminance ?? 0
                     from: 0
                     to: 100
-                    onValueChanged: {
+                    onValueModified: {
                         if (!page.monitor || value === (page.monitor.minLuminance ?? 0)) return;
                         monitorConfig.update(page.monitorIndex, { minLuminance: value });
                     }
@@ -292,7 +298,7 @@ ContentPage {
                     from: 100
                     to: 10000
                     stepSize: 50
-                    onValueChanged: {
+                    onValueModified: {
                         if (!page.monitor || value === (page.monitor.maxLuminance ?? 1000)) return;
                         monitorConfig.update(page.monitorIndex, { maxLuminance: value });
                     }
@@ -306,7 +312,7 @@ ContentPage {
                 from: 50
                 to: 5000
                 stepSize: 10
-                onValueChanged: {
+                onValueModified: {
                     if (!page.monitor || value === (page.monitor.maxAvgLuminance ?? 250)) return;
                     monitorConfig.update(page.monitorIndex, { maxAvgLuminance: value });
                 }
@@ -788,7 +794,7 @@ ContentPage {
                         from: 0
                         to: 100
                         stepSize: 5
-                        onValueChanged: {
+                        onValueModified: {
                             if (value === Math.round(Config.options.hyprland.borderColor.activeOpacity * 100)) return;
                             Config.options.hyprland.borderColor.activeOpacity = value / 100;
                             HyprlandConfig.applyBorderColors();
@@ -801,7 +807,7 @@ ContentPage {
                         from: 0
                         to: 100
                         stepSize: 5
-                        onValueChanged: {
+                        onValueModified: {
                             if (value === Math.round(Config.options.hyprland.borderColor.inactiveOpacity * 100)) return;
                             Config.options.hyprland.borderColor.inactiveOpacity = value / 100;
                             HyprlandConfig.applyBorderColors();

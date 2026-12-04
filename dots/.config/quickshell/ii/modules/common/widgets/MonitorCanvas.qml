@@ -75,13 +75,12 @@ Item {
             minX = Math.min(minX, m[i].x)
             minY = Math.min(minY, m[i].y)
         }
-        const offX = minX < 0 ? -minX : 0
-        const offY = minY < 0 ? -minY : 0
-        if (offX > 0 || offY > 0) {
-            for (let i = 0; i < m.length; i++) {
-                m[i].x += offX
-                m[i].y += offY
-            }
+        // Anchor the layout at 0,0 so it can't drift away
+        if (minX === Infinity) return m
+        for (let i = 0; i < m.length; i++) {
+            if (m[i].disabled) continue
+            m[i].x -= minX
+            m[i].y -= minY
         }
         return m
     }

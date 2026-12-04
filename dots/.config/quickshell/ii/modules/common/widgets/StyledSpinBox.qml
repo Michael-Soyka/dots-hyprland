@@ -36,7 +36,9 @@ SpinBox {
             validator: root.validator
             onTextChanged: {
                 // Only typed text; assigning on every change would break a `value` binding
-                if (activeFocus) root.value = parseFloat(text);
+                if (!activeFocus) return;
+                root.value = parseFloat(text);
+                root.valueModified();
             }
         }
     }
