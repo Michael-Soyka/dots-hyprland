@@ -76,7 +76,54 @@ ContentPage {
         MonitorCanvas {
             id: monitorCanvas
             Layout.fillWidth: true
+            enabled: !monitorConfig.confirming
             monitorConfig: monitorConfig
+        }
+
+        // Disabled monitors aren't on the canvas, so they're picked here
+        ConfigSelectionArray {
+            visible: monitorConfig.monitors.length > 1
+            currentValue: monitorCanvas.selectedIndex
+            onSelected: newValue => monitorCanvas.selectedIndex = newValue
+            options: monitorConfig.monitors.map((m, i) => ({
+                displayName: m.name,
+                icon: m.disabled ? "desktop_access_disabled" : "desktop_windows",
+                value: i
+            }))
+        }
+
+        NoticeBox {
+            Layout.fillWidth: true
+            visible: monitorConfig.dirty || monitorConfig.confirming
+            materialIcon: monitorConfig.confirming ? "timer" : "edit"
+            text: monitorConfig.confirming
+                ? Translation.tr("Keep these display settings? Reverting in %1 s").arg(monitorConfig.secondsLeft)
+                : Translation.tr("Display changes are not applied yet")
+
+            RippleButtonWithIcon {
+                visible: !monitorConfig.confirming
+                materialIcon: "undo"
+                mainText: Translation.tr("Discard")
+                onClicked: monitorConfig.discard()
+            }
+            RippleButtonWithIcon {
+                visible: !monitorConfig.confirming
+                materialIcon: "check"
+                mainText: Translation.tr("Apply")
+                onClicked: monitorConfig.apply()
+            }
+            RippleButtonWithIcon {
+                visible: monitorConfig.confirming
+                materialIcon: "undo"
+                mainText: Translation.tr("Revert")
+                onClicked: monitorConfig.revert()
+            }
+            RippleButtonWithIcon {
+                visible: monitorConfig.confirming
+                materialIcon: "check"
+                mainText: Translation.tr("Keep")
+                onClicked: monitorConfig.keep()
+            }
         }
 
         ContentSubsection {

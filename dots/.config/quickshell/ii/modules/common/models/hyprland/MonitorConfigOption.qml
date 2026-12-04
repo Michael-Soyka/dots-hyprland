@@ -9,8 +9,9 @@ import qs.modules.common.functions
 import "../"
 
 /**
- * Monitor layout and color settings. Changes are written to ~/.config/hypr/monitors.lua,
- * then Hyprland is reloaded to apply them.
+ * Monitor layout and color settings.
+ * Edits stay in a draft until apply(): it writes ~/.config/hypr/monitors.lua, reloads Hyprland
+ * and waits for keep(); without it the previous file is restored after `confirmTimeout` seconds.
  */
 NestableObject {
     id: root
@@ -18,6 +19,13 @@ NestableObject {
     property var monitors: []
     property var pendingChanges: ({})
     property var saveQueue: []
+    readonly property bool dirty: Object.keys(root.pendingChanges).length > 0
+
+    readonly property int confirmTimeout: 15
+    property bool confirming: false
+    property int secondsLeft: 0
+    property bool backupExists: false
+    property string backupText: ""
 
     readonly property string configuratorScriptPath: Quickshell.shellPath("scripts/hyprland/monitor_configurator.py")
     readonly property string capsScriptPath: Quickshell.shellPath("scripts/hyprland/monitor_caps.py")
@@ -28,6 +36,8 @@ NestableObject {
     Connections {
         target: Hyprland
         function onRawEvent(event) {
+            // Keep the draft until it's applied or discarded
+            if (root.dirty) return
             if (["monitoradded", "monitoraddedv2", "monitorremoved", "monitorlayout", "configreloaded"].includes(event.name))
                 refreshTimer.restart()
         }
@@ -40,12 +50,18 @@ NestableObject {
     }
 
     Timer {
-        id: saveTimer
-        interval: 800
-        onTriggered: root.save()
+        id: countdownTimer
+        interval: 1000
+        repeat: true
+        running: root.confirming
+        onTriggered: {
+            root.secondsLeft -= 1
+            if (root.secondsLeft <= 0) root.revert()
+        }
     }
 
-    function updateMonitor(index: int, changes: var) {
+    // Draft edit; nothing is written until apply()
+    function update(index: int, changes: var) {
         const next = root.monitors.slice()
         next[index] = Object.assign({}, next[index], changes)
         root.monitors = next
@@ -55,21 +71,26 @@ NestableObject {
         root.pendingChanges = pending
     }
 
-    // Debounced: every save reloads Hyprland
-    function update(index: int, changes: var) {
-        root.updateMonitor(index, changes)
-        saveTimer.restart()
+    function discard() {
+        root.pendingChanges = {}
+        fetchProc.running = true
     }
 
-    // Positions from the layout canvas, one entry per monitor
-    function commitPositions(positions: var) {
-        for (let i = 0; i < positions.length; i++) {
-            const m = root.monitors[i]
-            if (m.x !== positions[i].x || m.y !== positions[i].y)
-                root.updateMonitor(i, { x: positions[i].x, y: positions[i].y })
-        }
-        saveTimer.stop()
-        root.save()
+    function apply() {
+        if (!root.dirty || root.confirming || backupProc.running || saveProc.running) return
+        backupProc.running = true
+    }
+
+    function keep() {
+        root.confirming = false
+    }
+
+    function revert() {
+        root.confirming = false
+        restoreProc.command = root.backupExists
+            ? ["bash", "-c", 'printf "%s" "$1" > "$0"', root.monitorsLuaPath, root.backupText]
+            : ["rm", "-f", root.monitorsLuaPath]
+        restoreProc.running = true
     }
 
     function mergeByName(patchByName: var) {
@@ -144,6 +165,8 @@ NestableObject {
         if (saveProc.running) return
         if (root.saveQueue.length === 0) {
             reloadProc.running = true
+            root.secondsLeft = root.confirmTimeout
+            root.confirming = true
             return
         }
         saveProc.command = root.saveQueue[0]
@@ -151,12 +174,13 @@ NestableObject {
         saveProc.running = true
     }
 
-    function logicalWidth(m: var): real {
-        return (m.transform === 1 || m.transform === 3) ? m.height : m.width
+    // Size in layout coordinates: rotated and divided by scale
+    function logicalWidth(m: var): int {
+        return Math.round(((m.transform % 2 === 1) ? m.height : m.width) / (m.scale || 1))
     }
 
-    function logicalHeight(m: var): real {
-        return (m.transform === 1 || m.transform === 3) ? m.width : m.height
+    function logicalHeight(m: var): int {
+        return Math.round(((m.transform % 2 === 1) ? m.width : m.height) / (m.scale || 1))
     }
 
     Process {
@@ -246,6 +270,19 @@ NestableObject {
         }
     }
 
+    // First char tells whether monitors.lua existed, the rest is its content
+    Process {
+        id: backupProc
+        command: ["bash", "-c", 'if [ -f "$0" ]; then printf 1; cat "$0"; else printf 0; fi', root.monitorsLuaPath]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.backupExists = text.startsWith("1")
+                root.backupText = text.slice(1)
+                root.save()
+            }
+        }
+    }
+
     Process {
         id: saveProc
         onExited: root.runQueue()
@@ -254,5 +291,10 @@ NestableObject {
     Process {
         id: reloadProc
         command: ["hyprctl", "reload"]
+    }
+
+    Process {
+        id: restoreProc
+        onExited: reloadProc.running = true
     }
 }
