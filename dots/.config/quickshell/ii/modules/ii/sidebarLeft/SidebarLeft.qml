@@ -65,6 +65,8 @@ Scope { // Scope
         sidebarLoader.item.contentParent.children = [root.sidebarContent];
     }
 
+    Component.onDestruction: GlobalStates.sidebarLeftOpen = false
+
     onDetachChanged: {
         if (root.detach) {
             GlobalFocusGrab.removeDismissable(sidebarLoader.item) // Remove sidebar from the focus grab system

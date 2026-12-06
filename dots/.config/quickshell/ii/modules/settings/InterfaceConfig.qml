@@ -479,8 +479,21 @@ ContentPage {
         }
 
         ConfigSwitch {
+            buttonIcon: "left_panel_open"
+            text: Translation.tr('Enable left sidebar')
+            checked: Config.options.sidebar.left.enable
+            onCheckedChanged: {
+                Config.options.sidebar.left.enable = checked;
+            }
+            StyledToolTip {
+                text: Translation.tr("When disabled, AI chat and translator are unavailable")
+            }
+        }
+
+        ConfigSwitch {
             buttonIcon: "translate"
             text: Translation.tr('Enable translator')
+            enabled: Config.options.sidebar.left.enable
             checked: Config.options.sidebar.translator.enable
             onCheckedChanged: {
                 Config.options.sidebar.translator.enable = checked;
