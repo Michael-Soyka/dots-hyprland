@@ -51,6 +51,17 @@ ContentPage {
                 text: Translation.tr("Applies to the default prefix. Disables Wine visual styles. Shell & utilities theming must also be enabled")
             }
         }
+        ConfigSwitch {
+            buttonIcon: "deployed_code"
+            text: Translation.tr("Blender")
+            checked: Config.options.appearance.wallpaperTheming.enableBlender
+            onCheckedChanged: {
+                Config.options.appearance.wallpaperTheming.enableBlender = checked;
+            }
+            StyledToolTip {
+                text: Translation.tr("Applied live to running Blender instances. Shell & utilities theming must also be enabled")
+            }
+        }
         ConfigRow {
             uniform: true
             ConfigSwitch {

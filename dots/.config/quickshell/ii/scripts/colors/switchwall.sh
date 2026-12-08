@@ -45,6 +45,17 @@ handle_wine_colors() {
     "$SCRIPT_DIR/wine/wine-set-colors.sh"
 }
 
+handle_blender_colors() {
+    if [ -f "$SHELL_CONFIG_FILE" ]; then
+        enable_blender=$(jq -r '.appearance.wallpaperTheming.enableBlender' "$SHELL_CONFIG_FILE")
+        if [ "$enable_blender" == "false" ]; then
+            return
+        fi
+    fi
+
+    "$SCRIPT_DIR/blender/blender-set-colors.sh"
+}
+
 pre_process() {
     local mode_flag="$1"
     # Set GNOME color-scheme if mode_flag is dark or light
@@ -69,6 +80,7 @@ post_process() {
     handle_kde_material_you_colors &
     "$SCRIPT_DIR/code/material-code-set-color.sh" &
     handle_wine_colors &
+    handle_blender_colors &
 }
 
 check_and_prompt_upscale() {
